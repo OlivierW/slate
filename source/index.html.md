@@ -1,239 +1,198 @@
 ---
-title: API Reference
+title: Claude Code - Getting Started Guide
 
-language_tabs: # must be one of https://git.io/vQNgJ
+language_tabs:
   - shell
-  - ruby
-  - python
-  - javascript
 
 toc_footers:
-  - <a href='#'>Sign Up for a Developer Key</a>
-  - <a href='https://github.com/tripit/slate'>Documentation Powered by Slate</a>
+  - <a href='https://console.anthropic.com/'>Anthropic Console</a>
+  - <a href='https://docs.anthropic.com/'>Anthropic Documentation</a>
+  - <a href='https://github.com/anthropics/claude-code'>Claude Code on GitHub</a>
 
 includes:
-  - errors
+  - troubleshooting
 
 search: true
 ---
 
 # Introduction
 
-Welcome to the Kittn API! You can use our API to access Kittn API endpoints, which can get information on various cats, kittens, and breeds in our database.
+Claude Code is Anthropic's official command-line interface (CLI) tool for Claude. It lets you interact with Claude directly from your terminal to help with software engineering tasks like writing code, debugging, searching codebases, and managing files.
 
-We have language bindings in Shell, Ruby, and Python! You can view code examples in the dark area to the right, and you can switch the programming language of the examples with the tabs in the top right.
+This guide walks you through installing Claude Code, setting it up, and running it for the first time.
 
-This example API documentation page was created with [Slate](https://github.com/tripit/slate). Feel free to edit it and use it as a base for your own API's documentation.
+# System Requirements
+
+Before installing Claude Code, make sure your system meets these requirements:
+
+- **Operating System**: macOS, Linux, or Windows (via WSL)
+- **Shell**: zsh or bash
+- **Node.js**: Not required (Claude Code ships as a standalone binary)
+- **Anthropic Account**: You'll need an account at [console.anthropic.com](https://console.anthropic.com/)
+
+# Installation
+
+## Install via curl (Recommended)
+
+```shell
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Run the install command above in your terminal. The installer will download Claude Code and place it in `~/.local/bin/claude`.
+
+You should see output like this:
+
+```
+Setting up Claude Code...
+
+✔ Claude Code successfully installed!
+
+  Version: 2.1.37
+  Location: ~/.local/bin/claude
+
+Next: Run claude --help to get started
+```
+
+## Add Claude Code to your PATH
+
+<aside class="warning">
+This is the most common issue after installation. If you see <code>zsh: command not found: claude</code> after installing, you need to add <code>~/.local/bin</code> to your PATH.
+</aside>
+
+```shell
+# For zsh (default on macOS):
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
+```shell
+# For bash:
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+```
+
+After installation, the installer may display a **Setup notes** warning telling you that `~/.local/bin` is not in your PATH. You must run the appropriate command above for your shell before `claude` will work.
+
+## Verify the installation
+
+```shell
+claude --help
+```
+
+After updating your PATH, verify the installation by running `claude --help`. This should display the available commands and options.
 
 # Authentication
 
-> To authorize, use this code:
-
-```ruby
-require 'kittn'
-
-api = Kittn::APIClient.authorize!('meowmeowmeow')
-```
-
-```python
-import kittn
-
-api = kittn.authorize('meowmeowmeow')
-```
+## Log in with your Anthropic account
 
 ```shell
-# With shell, you can just pass the correct header with each request
-curl "api_endpoint_here"
-  -H "Authorization: meowmeowmeow"
+claude
 ```
 
-```javascript
-const kittn = require('kittn');
-
-let api = kittn.authorize('meowmeowmeow');
-```
-
-> Make sure to replace `meowmeowmeow` with your API key.
-
-Kittn uses API keys to allow access to the API. You can register a new Kittn API key at our [developer portal](http://example.com/developers).
-
-Kittn expects for the API key to be included in all API requests to the server in a header that looks like the following:
-
-`Authorization: meowmeowmeow`
+When you run `claude` for the first time, it will guide you through an interactive authentication flow. Follow the prompts in your terminal to log in.
 
 <aside class="notice">
-You must replace <code>meowmeowmeow</code> with your personal API key.
+You do <strong>not</strong> log in by typing credentials directly into the terminal. Claude Code uses a browser-based OAuth flow — it will open a URL for you to authenticate through the Anthropic console.
 </aside>
 
-# Kittens
+Do **not** try commands like these — they will not work:
 
-## Get All Kittens
+- `login into claude code`
+- `login: help`
+- `login: <your-email>`
 
-```ruby
-require 'kittn'
+Simply run `claude` and follow the interactive prompts.
 
-api = Kittn::APIClient.authorize!('meowmeowmeow')
-api.kittens.get
-```
-
-```python
-import kittn
-
-api = kittn.authorize('meowmeowmeow')
-api.kittens.get()
-```
+## API Key Authentication
 
 ```shell
-curl "http://example.com/api/kittens"
-  -H "Authorization: meowmeowmeow"
+export ANTHROPIC_API_KEY="sk-ant-..."
+claude
 ```
 
-```javascript
-const kittn = require('kittn');
+Alternatively, you can authenticate using an API key from the [Anthropic Console](https://console.anthropic.com/). Set the `ANTHROPIC_API_KEY` environment variable before launching Claude Code.
 
-let api = kittn.authorize('meowmeowmeow');
-let kittens = api.kittens.get();
+To persist this across sessions, add it to your shell profile:
+
+```shell
+echo 'export ANTHROPIC_API_KEY="sk-ant-YOUR_KEY_HERE"' >> ~/.zshrc
+source ~/.zshrc
 ```
 
-> The above command returns JSON structured like this:
-
-```json
-[
-  {
-    "id": 1,
-    "name": "Fluffums",
-    "breed": "calico",
-    "fluffiness": 6,
-    "cuteness": 7
-  },
-  {
-    "id": 2,
-    "name": "Max",
-    "breed": "unknown",
-    "fluffiness": 5,
-    "cuteness": 10
-  }
-]
-```
-
-This endpoint retrieves all kittens.
-
-### HTTP Request
-
-`GET http://example.com/api/kittens`
-
-### Query Parameters
-
-Parameter | Default | Description
---------- | ------- | -----------
-include_cats | false | If set to true, the result will also include cats.
-available | true | If set to false, the result will include kittens that have already been adopted.
-
-<aside class="success">
-Remember — a happy kitten is an authenticated kitten!
+<aside class="warning">
+Never commit your API key to version control. Keep it in your shell profile or use a secrets manager.
 </aside>
 
-## Get a Specific Kitten
+# Basic Usage
 
-```ruby
-require 'kittn'
-
-api = Kittn::APIClient.authorize!('meowmeowmeow')
-api.kittens.get(2)
-```
-
-```python
-import kittn
-
-api = kittn.authorize('meowmeowmeow')
-api.kittens.get(2)
-```
+## Start an interactive session
 
 ```shell
-curl "http://example.com/api/kittens/2"
-  -H "Authorization: meowmeowmeow"
+claude
 ```
 
-```javascript
-const kittn = require('kittn');
+Launch Claude Code without arguments to start an interactive chat session. You can ask Claude to help with coding tasks, explain code, search files, and more.
 
-let api = kittn.authorize('meowmeowmeow');
-let max = api.kittens.get(2);
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{
-  "id": 2,
-  "name": "Max",
-  "breed": "unknown",
-  "fluffiness": 5,
-  "cuteness": 10
-}
-```
-
-This endpoint retrieves a specific kitten.
-
-<aside class="warning">Inside HTML code blocks like this one, you can't use Markdown, so use <code>&lt;code&gt;</code> blocks to denote code.</aside>
-
-### HTTP Request
-
-`GET http://example.com/kittens/<ID>`
-
-### URL Parameters
-
-Parameter | Description
---------- | -----------
-ID | The ID of the kitten to retrieve
-
-## Delete a Specific Kitten
-
-```ruby
-require 'kittn'
-
-api = Kittn::APIClient.authorize!('meowmeowmeow')
-api.kittens.delete(2)
-```
-
-```python
-import kittn
-
-api = kittn.authorize('meowmeowmeow')
-api.kittens.delete(2)
-```
+## Run a single command
 
 ```shell
-curl "http://example.com/api/kittens/2"
-  -X DELETE
-  -H "Authorization: meowmeowmeow"
+claude "explain this project"
 ```
 
-```javascript
-const kittn = require('kittn');
+Pass a prompt as an argument to get a one-shot response without entering interactive mode.
 
-let api = kittn.authorize('meowmeowmeow');
-let max = api.kittens.delete(2);
+## Run in a project directory
+
+```shell
+cd /path/to/your/project
+claude
 ```
 
-> The above command returns JSON structured like this:
+For best results, navigate to your project directory before launching Claude Code. This gives Claude access to your project files and context.
 
-```json
-{
-  "id": 2,
-  "deleted" : ":("
-}
+## Common commands
+
+```shell
+# Get help
+claude --help
+
+# Check version
+claude --version
+
+# Run diagnostics
+claude doctor
 ```
 
-This endpoint retrieves a specific kitten.
+Use `claude --help` to see all available options. The `claude doctor` command can help diagnose configuration issues.
 
-### HTTP Request
+# Features
 
-`DELETE http://example.com/kittens/<ID>`
+## Code Editing
 
-### URL Parameters
+```shell
+claude "add input validation to the signup form"
+```
 
-Parameter | Description
---------- | -----------
-ID | The ID of the kitten to delete
+Claude Code can read, create, and edit files in your project. It will show you proposed changes and ask for confirmation before writing to disk.
 
+## Search and Exploration
+
+```shell
+claude "where is the database connection configured?"
+```
+
+Ask Claude to search your codebase for specific patterns, functions, or configurations. It uses tools like grep and glob to find relevant files.
+
+## Git Operations
+
+```shell
+claude "commit my changes with a descriptive message"
+```
+
+Claude Code can stage files, create commits, and interact with git on your behalf (with your approval).
+
+## Multi-file Changes
+
+```shell
+claude "refactor the auth module to use JWT tokens"
+```
+
+Claude can make coordinated changes across multiple files, keeping your codebase consistent.
